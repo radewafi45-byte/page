@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AS SHOOP | متجرك المتكامل</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- المتغيرات والتصميم --- */
+        :root {
+            --primary: #ff6b35;
+            --primary-dark: #e85d2a;
+            --secondary: #2d3436;
+            --bg-body: #f4f6f8;
+            --bg-card: #ffffff;
+            --text-main: #2d3436;
+            --text-light: #636e72;
+            --border: #dfe6e9;
+            --success: #00b894;
+            --danger: #d63031;
+            --warning: #fdcb6e;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 6px 12px rgba(0,0,0,0.08);
+            --radius: 12px;
+            --font-main: 'Cairo', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: var(--font-main); }
+        body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.6; display: flex; flex-direction: column; min-height: 100vh; transition: background 0.3s; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; width: 100%; }
+        .flex { display: flex; align-items: center; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .grid { display: grid; gap: 20px; }
+        .hidden { display: none !important; }
+        
+        /* الأزرار والحقول */
+        .btn { padding: 10px 20px; border-radius: var(--radius); border: none; cursor: pointer; font-weight: 600; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-secondary { background: var(--secondary); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        .btn-ai { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        
+        .form-control { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius); transition: 0.3s; background: #fff; }
+        .form-control:focus { border-color: var(--primary); outline: none; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: var(--text-secondary); }
+
+        /* الهيدر */
+        header { background: var(--bg-card); box-shadow: var(--shadow-sm); position: sticky; top: 0; z-index: 1000; padding: 15px 0; }
+        .logo { font-size: 24px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 10px; }
+        .nav-link { margin-left: 20px; color: var(--text-main); font-weight: 500; text-decoration: none; cursor: pointer; transition: 0.3s; }
+        .nav-link:hover { color: var(--primary); }
+
+        /* البطاقات */
+        .card { background: var(--bg-card); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); transition: 0.3s; }
+        .card:hover { box-shadow: var(--shadow-md); }
+        
+        /* حالة الفراغ */
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        
+        /* شبكة المنتجات */
+        .products-grid { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+        .product-card { overflow: hidden; display: flex; flex-direction: column; height: 100%; }
+        .product-img-wrapper { width: 100%; height: 200px; background: #f1f2f6; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+        .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s; }
+        .product-card:hover .product-img { transform: scale(1.05); }
+        .product-details { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+        .product-price { color: var(--primary); font-weight: 800; font-size: 18px; margin-top: auto; }
+        .badge { padding: 4px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+        .badge-success { background: #e6fffa; color: var(--success); }
+        .badge-warning { background: #fff8e1; color: #f39c12; }
+        .badge-danger { background: #ffebeb; color: var(--danger); }
+
+        /* لوحة التحكم */
+        .dashboard-layout { display: grid; grid-template-columns: 260px 1fr; gap: 24px; margin-top: 30px; }
+        @media (max-width: 768px) { .dashboard-layout { grid-template-columns: 1fr; } }
+        
+        .sidebar { background: var(--bg-card); border-radius: var(--radius); padding: 15px; height: fit-content; border: 1px solid var(--border); }
+        .sidebar-item { display: block; width: 100%; text-align: right; padding: 12px 15px; margin-bottom: 5px; border-radius: 8px; color: var(--text-light); cursor: pointer; transition: 0.3s; border: none; background: none; font-size: 15px; }
+        .sidebar-item i { width: 25px; color: #b2bec3; }
+        .sidebar-item:hover { background: #f1f2f6; color: var(--text-main); }
+        .sidebar-item.active { background: rgba(255, 107, 53, 0.1); color: var(--primary); font-weight: 700; }
+        .sidebar-item.active i { color: var(--primary); }
+
+        /* الجداول */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { padding: 16px; text-align: right; border-bottom: 1px solid var(--border); }
+        th { font-size: 13px; text-transform: uppercase; color: var(--text-light); font-weight: 600; background: #f8f9fa; }
+        tr:hover { background: #f8f9fa; }
+
+        /* المودال */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; justify-content: center; align-items: center; opacity: 0; visibility: hidden; transition: 0.3s; backdrop-filter: blur(4px); }
+        .modal-overlay.open { opacity: 1; visibility: visible; }
+        .modal { background: #fff; width: 90%; max-width: 550px; border-radius: var(--radius); padding: 30px; transform: translateY(20px); transition: 0.3s; max-height: 90vh; overflow-y: auto; }
+        .modal-overlay.open .modal { transform: translateY(0); }
+        
+        /* Toast */
+        #toast-box { position: fixed; bottom: 20px; left: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: #fff; padding: 15px 20px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 12px; min-width: 300px; animation: slideIn 0.3s forwards; border-right: 5px solid; }
+        @keyframes slideIn { from { transform: translateX(-100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* --- Chat Widget Styles --- */
+        .chat-widget-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(118, 75, 162, 0.4);
+            z-index: 2500;
+            transition: transform 0.3s;
+        }
+        .chat-widget-btn:hover { transform: scale(1.1); }
+        
+        .chat-window {
+            position: fixed;
+            bottom: 100px;
+            left: 30px;
+            width: 350px;
+            height: 500px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.15);
+            z-index: 2500;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transform-origin: bottom left;
+            transition: all 0.3s;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .chat-window.open { opacity: 1; visibility: visible; pointer-events: all; }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .chat-msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 15px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+            white-space: pre-wrap;
+        }
+        .chat-msg.user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-left-radius: 2px;
+        }
+        .chat-msg.ai {
+            background: white;
+            color: #333;
+            border: 1px solid #eee;
+            align-self: flex-start;
+            border-bottom-right-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+        .chat-msg.error {
+            background: #ffebee;
+            color: #c62828;
+            border-color: #ffcdd2;
+            font-size: 12px;
+        }
+        .chat-msg.sim {
+            background: #e3f2fd;
+            color: #0d47a1;
+            border-color: #bbdefb;
+        }
+        
+        .chat-input-area {
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            gap: 10px;
+        }
+        .chat-input-area input {
+            flex: 1;
+            border: 1px solid #eee;
+            border-radius: 20px;
+            padding: 8px 15px;
+            outline: none;
+        }
+        .chat-input-area button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* Loading Dots */
+        .typing-indicator span {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            background-color: #90949c;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out both;
+            margin: 0 2px;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+
+    </style>
+</head>
+<body>
+
+    <div id="toast-box"></div>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget-btn" onclick="app.ui.toggleChat()">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <div class="chat-window" id="chatWindow">
+        <div class="chat-header">
+            <span><i class="fas fa-brain"></i> المساعد الذكي</span>
+            <i class="fas fa-times" style="cursor:pointer" onclick="app.ui.toggleChat()"></i>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-msg ai">مرحباً بك! أنا مساعدك الذكي، كيف يمكنني مساعدتك اليوم؟</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key === 'Enter') app.actions.sendChat()">
+            <button onclick="app.actions.sendChat()"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <!-- Main Modals -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="flex-between" style="margin-bottom: 20px;">
+                <h3 id="modalTitle">عنوان</h3>
+                <button onclick="closeModal()" style="background:none; border:none; font-size:24px; cursor:pointer;">&times;</button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="container flex-between">
+            <a href="#" class="logo" onclick="app.router('home')">
+                <i class="fas fa-shopping-bag"></i> <span id="siteNameDisplay">AS SHOOP</span>
+            </a>
+            <nav id="navLinks" class="flex"></nav>
+            <div id="authSection"></div>
+        </div>
+    </header>
+
+    <main id="app" class="container" style="padding-top: 30px; flex: 1;"></main>
+
+    <footer style="background: var(--secondary); color: #fff; padding: 40px 0; margin-top: auto; text-align: center;">
+        <div class="container">
+            <h3 id="footerName">AS SHOOP</h3>
+            <p style="opacity: 0.7; font-size: 14px; margin-top: 10px;">حقوق النشر محفوظة &copy; 2023</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- إدارة البيانات (State) ---
+        const db = {
+            users: JSON.parse(localStorage.getItem('as_shoop_users')) || [
+                { id: 1, name: 'المسؤول العام', email: 'radewafi45@gmail.com', pass: '6E61L39D9QE', role: 'admin', status: 'active' },
+                { id: 2, name: 'تاجر 1', email: 'm@shop.com', pass: '123', role: 'merchant', status: 'pending', phone: '050000000', balance: 0 },
+                { id: 3, name: 'زبون 1', email: 'c@shop.com', pass: '123', role: 'customer', status: 'active', phone: '060000000' }
+            ],
+            products: JSON.parse(localStorage.getItem('as_shoop_products')) || [],
+            orders: JSON.parse(localStorage.getItem('as_shoop_orders')) || [],
+            coupons: JSON.parse(localStorage.getItem('as_shoop_coupons')) || [
+                {id: 1, code: 'WELCOME', discount: 10, active: true}
+            ],
+            currentUser: JSON.parse(localStorage.getItem('as_shoop_current')) || null,
+            logs: [],
+            chatHistory: [],
+            settings: { 
+                commission: 15, 
+                currency: 'ريال',
+                // --- تم تثبيت المفتاح هنا ---
+                apiKey: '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', 
+                siteName: 'AS SHOOP',
+                primaryColor: '#ff6b35',
+                fontFamily: 'Cairo',
+                simulationMode: false
+            }
+        };
+
+        const save = () => {
+            localStorage.setItem('as_shoop_users', JSON.stringify(db.users));
+            localStorage.setItem('as_shoop_products', JSON.stringify(db.products));
+            localStorage.setItem('as_shoop_orders', JSON.stringify(db.orders));
+            localStorage.setItem('as_shoop_coupons', JSON.stringify(db.coupons));
+            localStorage.setItem('as_shoop_current', JSON.stringify(db.currentUser));
+            localStorage.setItem('as_shoop_settings', JSON.stringify(db.settings));
+            applySettings();
+        };
+
+        const applySettings = () => {
+            document.documentElement.style.setProperty('--primary', db.settings.primaryColor);
+            document.documentElement.style.setProperty('--font-main', db.settings.fontFamily);
+            document.getElementById('siteNameDisplay').innerText = db.settings.siteName;
+            document.getElementById('footerName').innerText = db.settings.siteName;
+        };
+
+        const notify = (msg, type = 'info') => {
+            const box = document.getElementById('toast-box');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? 'check-circle' : (type === 'error' ? 'exclamation-circle' : 'info-circle');
+            toast.innerHTML = `<i class="fas fa-${icon}"></i> <span>${msg}</span>`;
+            box.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        };
+
+        const openModal = (title, html) => {
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalBody').innerHTML = html;
+            document.getElementById('modalOverlay').classList.add('open');
+        };
+
+        const closeModal = () => document.getElementById('modalOverlay').classList.remove('open');
+
+        const handleImageUpload = (inputElement, callback) => {
+            const file = inputElement.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => callback(e.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                callback('https://via.placeholder.com/300x200?text=No+Image');
+            }
+        };
+
+        // --- منطق AI (OpenRouter) ---
+        const aiService = {
+            chat: async (message, apiKey, role) => {
+                if (db.settings.simulationMode) {
+                    return new Promise(resolve => {
+                        setTimeout(() => {
+                            const replies = ["أنا في وضع المحاكاة، كيف يمكنني مساعدتك؟", "هذا رد تجريبي من النظام."];
+                            resolve(replies[Math.floor(Math.random() * replies.length)]);
+                        }, 500);
+                    });
+                }
+
+                if (!apiKey) throw new Error("لم يتم إدخال مفتاح API.");
+
+                let systemPrompt = "You are a helpful assistant for AS SHOOP.";
+                if (role === 'admin') systemPrompt += " You are talking to Admin.";
+                else if (role === 'merchant') systemPrompt += " You are talking to a Merchant.";
+                else if (role === 'customer') systemPrompt += " You are talking to a Customer.";
+                else systemPrompt += " You are talking to a guest.";
+
+                const recentHistory = db.chatHistory.slice(-10);
+                
+                try {
+                    // استخدام رابط OpenRouter لأن المفتاح يبدأ بـ sk-or
+                    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${apiKey}`,
+                            // مطلوب من OpenRouter لتحديد التطبيق
+                            'HTTP-Referer': window.location.href, 
+                            'X-Title': 'AS SHOOP'
+                        },
+                        body: JSON.stringify({
+                            model: "openai/gpt-3.5-turbo", // استخدام نموذج عبر OpenRouter
+                            messages: [
+                                { role: "system", content: systemPrompt },
+                                ...recentHistory,
+                                { role: "user", content: message }
+                            ],
+                            max_tokens: 300
+                        })
+                    });
+
+                    if(!response.ok) {
+                        const errorData = await response.json().catch(() => null);
+                        let errorMsg = `خطأ في الاتصال (Code: ${response.status})`;
+                        if (response.status === 401) errorMsg = "مفتاح API غير صحيح.";
+                        else if (response.status === 429) errorMsg = "تم استنفاد الحد المسموح.";
+                        throw new Error(errorMsg);
+                    }
+                    
+                    const data = await response.json();
+                    return data.choices[0].message.content;
+                } catch (error) {
+                    throw error;
+                }
+            },
+            
+            generate: async (prompt, apiKey) => {
+                if (db.settings.simulationMode) {
+                    return new Promise(resolve => setTimeout(() => resolve("هذا وصف تجريبي ممتاز للمنتج."), 500));
+                }
+
+                if (!apiKey) return null;
+                try {
+                    const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+                        body: JSON.stringify({
+                            model: "openai/gpt-3.5-turbo",
+                            messages: [{role: "system", content: "Write concise marketing copy."}, {role: "user", content: prompt}],
+                            max_tokens: 150
+                        })
+                    });
+                    if(!response.ok) throw new Error();
+                    const data = await response.json();
+                    return data.choices[0].message.content;
+                } catch (error) { return null; }
+            }
+        };
+
+        // --- التطبيق الرئيسي ---
+        const app = {
+            init: () => {
+                app.renderHeader();
+                applySettings(); 
+                app.router(db.currentUser ? (db.currentUser.role === 'admin' ? 'admin' : (db.currentUser.role === 'merchant' ? 'merchant' : 'customer')) : 'home');
+            },
+
+            renderHeader: () => {
+                const nav = document.getElementById('navLinks');
+                const auth = document.getElementById('authSection');
+
+                if (!db.currentUser) {
+                    nav.innerHTML = `<a class="nav-link" onclick="app.router('home')">الرئيسية</a>`;
+                    auth.innerHTML = `
+                        <button class="btn btn-outline btn-sm" onclick="app.router('login')">دخول</button>
+                        <button class="btn btn-primary btn-sm" onclick="app.router('register')">تسجيل</button>
+                    `;
+                } else {
+                    let links = `<a class="nav-link" onclick="app.router('home')">السوق</a>`;
+                    if(db.currentUser.role === 'merchant') links += `<a class="nav-link" onclick="app.router('merchant')">لوحتي</a>`;
+                    if(db.currentUser.role === 'customer') links += `<a class="nav-link" onclick="app.router('customer')">حسابي</a>`;
+                    
+                    nav.innerHTML = links;
+                    auth.innerHTML = `
+                        <span class="nav-link" style="color:var(--primary)">${db.currentUser.name}</span>
+                        <button class="btn btn-danger btn-sm" onclick="app.logout()">خروج</button>
+                    `;
+                }
+            },
+
+            router: (route, tab = null) => {
+                const content = document.getElementById('app');
+                content.innerHTML = '';
+                window.scrollTo(0,0);
+
+                if (route === 'home') app.views.home(content);
+                else if (route === 'login') app.views.auth(content, 'login');
+                else if (route === 'register') app.views.auth(content, 'register');
+                else if (route === 'admin') app.views.admin(content, tab || 'users');
+                else if (route === 'merchant') app.views.merchant(content, tab || 'dashboard');
+                else if (route === 'customer') app.views.customer(content, tab || 'dashboard');
+            },
+
+            logout: () => {
+                db.currentUser = null;
+                db.chatHistory = []; 
+                save();
+                app.init();
+                notify('تم تسجيل الخروج', 'info');
+            },
+
+            views: {
+                home: (el) => {
+                    const products = db.products.filter(p => p.status === 'active');
+                    el.innerHTML = `
+                        <div style="background: linear-gradient(135deg, var(--primary) 0%, #ff9f43 100%); padding: 60px 20px; text-align:center; color:#fff; border-radius: var(--radius); margin-bottom: 40px;">
+                            <h1 style="font-size: 2.5rem;">مرحباً بك في ${db.settings.siteName}</h1>
+                            <p>أفضل المنتجات بأسعار منافسة</p>
+                            <div class="flex" style="justify-content:center; margin-top:20px;">
+                                <input type="text" placeholder="بحث..." class="form-control" style="width:300px;">
+                                <button class="btn btn-secondary"><i class="fas fa-search"></i></button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex-between" style="margin-bottom:20px;">
+                            <h2>المنتجات</h2>
+                        </div>
+                        
+                        <div class="grid products-grid">
+                            ${products.map(p => `
+                                <div class="card product-card">
+                                    <div class="product-img-wrapper"><img src="${p.image}" class="product-img"></div>
+                                    <div class="product-details">
+                                        <h4>${p.title}</h4>
+                                        <p style="font-size:12px; color:#777; margin-bottom:10px;">${p.desc ? p.desc.substring(0, 50)+'...' : ''}</p>
+                                        <div class="flex-between" style="margin-top:auto;">
+                                            <span class="product-price">${p.price} ${db.settings.currency}</span>
+                                            <button class="btn btn-primary btn-sm" onclick="app.actions.buy(${p.id})">شراء</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        ${products.length === 0 ? '<div class="empty-state"><i class="fas fa-box-open fa-3x"></i><h3>لا توجد منتجات</h3></div>' : ''}
+                    `;
+                },
+
+                auth: (el, type) => {
+                    const isLogin = type === 'login';
+                    el.innerHTML = `
+                        <div style="max-width: 400px; margin: 40px auto;">
+                            <div class="card">
+                                <h2 style="text-align:center; margin-bottom:30px;">${isLogin ? 'دخول' : 'تسجيل جديد'}</h2>
+                                <form onsubmit="event.preventDefault(); ${isLogin ? 'app.actions.login()' : 'app.actions.register()'}">
+                                    ${!isLogin ? `
+                                        <div style="display:flex; gap:10px; margin-bottom:20px;">
+                                            <button type="button" class="btn btn-outline w-100" id="regTypeCust" onclick="app.ui.toggleReg('customer')">زبون</button>
+                                            <button type="button" class="btn btn-outline w-100" id="regTypeMerc" onclick="app.ui.toggleReg('merchant')">تاجر</button>
+                                        </div>
+                                        <div id="merchantFields" class="hidden">
+                                            <input type="text" id="mName" class="form-control" placeholder="الاسم الكامل" style="margin-bottom:10px;">
+                                            <input type="text" id="mPhone" class="form-control" placeholder="رقم الهاتف" style="margin-bottom:10px;">
+                                        </div>
+                                    ` : ''}
+                                    
+                                    <input type="email" id="email" class="form-control" placeholder="البريد" style="margin-bottom:15px;" required>
+                                    <input type="password" id="pass" class="form-control" placeholder="كلمة المرور" required>
+                                    
+                                    <button type="submit" class="btn btn-primary w-100" style="margin-top:20px;">${isLogin ? 'دخول' : 'إنشاء حساب'}</button>
+                                </form>
+                            </div>
+                        </div>
+                    `;
+                },
+
+                admin: (el, tab) => {
+                    if(db.currentUser.role !== 'admin') return app.router('home');
+                    
+                    const sidebar = `
+                        <div class="sidebar">
+                            <button class="sidebar-item ${tab==='users'?'active':''}" onclick="app.router('admin','users')"><i class="fas fa-users"></i> المستخدمين</button>
+                            <button class="sidebar-item ${tab==='products'?'active':''}" onclick="app.router('admin','products')"><i class="fas fa-box"></i> المنتجات</button>
+                            <button class="sidebar-item ${tab==='orders'?'active':''}" onclick="app.router('admin','orders')"><i class="fas fa-shopping-cart"></i> الطلبات</button>
+                            <button class="sidebar-item ${tab==='coupons'?'active':''}" onclick="app.router('admin','coupons')"><i class="fas fa-tags"></i> الكوبونات</button>
+                            <button class="sidebar-item ${tab==='settings'?'active':''}" onclick="app.router('admin','settings')"><i class="fas fa-cog"></i> الإعدادات</button>
+                        </div>
+                    `;
+
+                    let content = '';
+                    if(tab === 'users') {
+                        const pending = db.users.filter(u => u.role === 'merchant' && u.status === 'pending');
+                        content = `
+                            <h2>إدارة المستخدمين</h2>
+                            <div class="card" style="margin-top:20px;">
+                                <h3>طلبات التجار (${pending.length})</h3>
+                                ${pending.length === 0 ? '<p>لا توجد طلبات</p>' : `
+                                <div class="table-container">
+                                    <table>
+                                        <tr><th>الاسم</th><th>البريد</th><th>الهاتف</th><th>تحكم</th></tr>
+                                        ${pending.map(u => `
+                                            <tr>
+                                                <td>${u.name}</td><td>${u.email}</td><td>${u.phone}</td>
+                                                <td>
+                                                    <button class="btn btn-success btn-sm" onclick="app.actions.admin('approveUser', ${u.id})"><i class="fas fa-check"></i> قبول</button>
+                                                    <button class="btn btn-danger btn-sm" onclick="app.actions.admin('rejectUser', ${u.id})"><i class="fas fa-times"></i> رفض</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </table>
+                                </div>
+                                `}
+                            </div>
+                        `;
+                    } else if (tab === 'products') {
+                         content = `
+                            <div class="flex-between"><h2>المنتجات</h2><button class="btn btn-primary" onclick="app.ui.openProductModal()">+ إضافة</button></div>
+                            <div class="card" style="margin-top:20px;">
+                                <div class="table-container">
+                                    <table>
+                                        <tr><th>صورة</th><th>المنتج</th><th>التاجر</th><th>الحالة</th><th>تحكم</th></tr>
+                                        ${db.products.map(p => `
+                                            <tr>
+                                                <td><img src="${p.image}" width="40"></td>
+                                                <td>${p.title}</td>
+                                                <td>${db.users.find(u=>u.id===p.merchantId)?.name || 'Admin'}</td>
+                                                <td><span class="badge badge-${p.status === 'active'?'success':'warning'}">${p.status}</span></td>
+                                                <td>
+                                                    ${p.status !== 'active' ? `<button class="btn btn-success btn-sm" onclick="app.actions.admin('prodStatus', ${p.id}, 'active')">تفعيل</button>` : ''}
+                                                    ${p.status !== 'rejected' ? `<button class="btn btn-danger btn-sm" onclick="app.actions.admin('prodStatus', ${p.id}, 'rejected')">رفض</button>` : ''}
+                                                </td>
+                                            </tr>
+                                        `).join('')}
+                                    </table>
+                                    ${db.products.length === 0 ? '<p>لا توجد منتجات</p>' : ''}
+                                </div>
+                            </div>
+                        `;
+                    } else if (tab === 'coupons') {
+                        content = `
+                            <div class="flex-between">
+                                <h2>الكوبونات والعروض</h2>
+                                <button class="btn btn-primary" onclick="app.ui.openCouponModal()">+ إضافة كوبون</button>
+                            </div>
+                            <div class="card" style="margin-top:20px;">
+                                <table>
+                                    <tr><th>الكود</th><th>الخصم</th><th>الحالة</th><th>إجراء</th></tr>
+                                    ${db.coupons.map(c => `
+                                        <tr>
+                                            <td style="font-weight:bold; font-family:monospace;">${c.code}</td>
+                                            <td>${c.discount}%</td>
+                                            <td><span class="badge badge-${c.active?'success':'danger'}">${c.active?'نشط':'معطل'}</span></td>
+                                            <td><button class="btn btn-danger btn-sm" onclick="app.actions.deleteCoupon(${c.id})">حذف</button></td>
+                                        </tr>
+                                    `).join('')}
+                                </table>
+                            </div>
+                        `;
+                    } else if (tab === 'settings') {
+                        content = `
+                            <h2>إعدادات الموقع</h2>
+                            <div class="card" style="margin-top:20px; border-color: var(--primary);">
+                                <h3><i class="fas fa-robot" style="color:var(--primary)"></i> إعدادات الذكاء الاصطناعي</h3>
+                                <div style="margin-top:15px; padding:15px; background:#e3f2fd; border-radius:8px;">
+                                    <strong>الحالة الحالية:</strong> <span style="color:green">مفعل (تم استخدام مفتاح OpenRouter المدمج)</span>
+                                </div>
+                                <div class="form-group" style="margin-top:15px;">
+                                    <label>مفتاح API (يمكنك تغييره)</label>
+                                    <input type="password" id="setApiKey" class="form-control" value="${db.settings.apiKey}">
+                                </div>
+                                <button class="btn btn-ai w-100" onclick="app.actions.saveSettings()">حفظ المفتاح</button>
+                            </div>
+                        `;
+                    }
+
+                    el.innerHTML = `<div class="dashboard-layout">${sidebar}<div class="content">${content}</div></div>`;
+                },
+
+                merchant: (el, tab) => {
+                    if(db.currentUser.role !== 'merchant') return app.router('home');
+                    if(db.currentUser.status === 'pending') { el.innerHTML = `<div class="empty-state"><h3>الحساب قيد المراجعة</h3></div>`; return; }
+
+                    const sidebar = `
+                        <div class="sidebar">
+                            <button class="sidebar-item ${tab==='products'?'active':''}" onclick="app.router('merchant','products')">منتجاتي</button>
+                            <button class="sidebar-item ${tab==='orders'?'active':''}" onclick="app.router('merchant','orders')">الطلبات</button>
+                        </div>
+                    `;
+
+                    let content = '';
+                    const myProds = db.products.filter(p => p.merchantId === db.currentUser.id);
+
+                    if (tab === 'products') {
+                        content = `
+                            <div class="flex-between"><h2>منتجاتي</h2><button class="btn btn-primary" onclick="app.ui.openProductModal()">+ إضافة</button></div>
+                            <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top:20px;">
+                                ${myProds.map(p => `
+                                    <div class="card">
+                                        <img src="${p.image}" style="width:100%; height:150px; object-fit:cover; border-radius:4px;">
+                                        <h4>${p.title}</h4>
+                                        <span class="badge badge-${p.status === 'active'?'success':'warning'}">${p.status}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    } else if (tab === 'orders') {
+                        const myOrders = db.orders.filter(o => o.merchantId === db.currentUser.id);
+                        content = `
+                            <h2>الطلبات</h2>
+                            <div class="card" style="margin-top:20px;">
+                                <table>
+                                    <tr><th>رقم</th><th>المنتج</th><th>السعر</th><th>الحالة</th></tr>
+                                    ${myOrders.map(o => `
+                                        <tr>
+                                            <td>#${o.id}</td><td>${o.productTitle}</td><td>${o.price}</td><td>${o.status}</td>
+                                        </tr>
+                                    `).join('')}
+                                </table>
+                            </div>
+                        `;
+                    }
+
+                    el.innerHTML = `<div class="dashboard-layout">${sidebar}<div class="content">${content}</div></div>`;
+                },
+                
+                customer: (el) => { el.innerHTML = '<h2>لوحة الزبون</h2>'; }
+            },
+
+            ui: {
+                toggleReg: (type) => {
+                    document.querySelectorAll('#regTypeCust, #regTypeMerc').forEach(b => b.classList.remove('active', 'btn-primary'));
+                    const btn = type === 'customer' ? document.getElementById('regTypeCust') : document.getElementById('regTypeMerc');
+                    btn.classList.add('active', 'btn-primary');
+                    document.getElementById('merchantFields').classList.toggle('hidden', type !== 'merchant');
+                },
+                
+                toggleChat: () => {
+                    const win = document.getElementById('chatWindow');
+                    win.classList.toggle('open');
+                    if(win.classList.contains('open')) {
+                        document.getElementById('chatInput').focus();
+                    }
+                },
+                
+                openProductModal: () => {
+                    openModal('إضافة منتج', `
+                        <div class="form-group">
+                            <label>اسم المنتج</label>
+                            <input type="text" id="pName" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <div class="flex-between">
+                                <label>الوصف</label>
+                                <button class="btn btn-ai btn-sm" onclick="app.actions.generateDesc()">
+                                    <i class="fas fa-magic"></i> كتب لي AI
+                                </button>
+                            </div>
+                            <textarea id="pDesc" class="form-control" rows="3"></textarea>
+                        </div>
+                        <div class="grid" style="grid-template-columns: 1fr 1fr;">
+                            <div class="form-group">
+                                <label>السعر</label>
+                                <input type="number" id="pPrice" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>الصورة</label>
+                                <input type="file" id="pImage" class="form-control">
+                            </div>
+                        </div>
+                        <button class="btn btn-primary w-100" onclick="app.actions.addProduct()">حفظ المنتج</button>
+                    `);
+                },
+                
+                openCouponModal: () => {
+                    openModal('إضافة كوبون جديد', `
+                        <div class="form-group"><label>كود الكوبون</label><input type="text" id="cCode" class="form-control"></div>
+                        <div class="form-group"><label>نسبة الخصم (%)</label><input type="number" id="cDisc" class="form-control"></div>
+                        <button class="btn btn-primary w-100" onclick="app.actions.addCoupon()">إضافة</button>
+                    `);
+                }
+            },
+
+            actions: {
+                login: () => {
+                    const email = document.getElementById('email').value;
+                    const pass = document.getElementById('pass').value;
+                    if(email === 'radewafi45@gmail.com' && pass === '6E61L39D9QE') {
+                        db.currentUser = { name: 'Admin', email, role: 'admin' };
+                        save(); app.init(); notify('أهلاً بالمسؤول', 'success'); return;
+                    }
+                    const user = db.users.find(u => u.email === email && u.pass === pass);
+                    if(user && user.status === 'active') {
+                        db.currentUser = user; save(); app.init(); notify('مرحباً ' + user.name, 'success');
+                    } else { notify('بيانات خاطئة أو حساب غير مفعل', 'error'); }
+                },
+
+                register: () => {
+                    const email = document.getElementById('email').value;
+                    const pass = document.getElementById('pass').value;
+                    const isMerchant = document.getElementById('regTypeMerc').classList.contains('active');
+                    
+                    if(isMerchant) {
+                        const name = document.getElementById('mName').value;
+                        const phone = document.getElementById('mPhone').value;
+                        db.users.push({ id: Date.now(), name, email, pass, role: 'merchant', status: 'pending', phone, balance: 0 });
+                        notify('تم إرسال طلب التاجر', 'success');
+                    } else {
+                        db.users.push({ id: Date.now(), name: 'زبون', email, pass, role: 'customer', status: 'active' });
+                        notify('تم إنشاء الحساب', 'success');
+                    }
+                    save();
+                    app.router('login');
+                },
+
+                addProduct: () => {
+                    const title = document.getElementById('pName').value;
+                    const price = document.getElementById('pPrice').value;
+                    const desc = document.getElementById('pDesc').value;
+                    const imgInput = document.getElementById('pImage');
+
+                    handleImageUpload(imgInput, (imgData) => {
+                        db.products.push({
+                            id: Date.now(), title, price, desc,
+                            image: imgData,
+                            merchantId: db.currentUser.role === 'merchant' ? db.currentUser.id : 1,
+                            status: db.currentUser.role === 'admin' ? 'active' : 'pending'
+                        });
+                        save(); closeModal(); notify('تمت الإضافة', 'success');
+                        app.router(db.currentUser.role === 'admin' ? 'admin' : 'merchant', 'products');
+                    });
+                },
+
+                generateDesc: async () => {
+                    const title = document.getElementById('pName').value;
+                    if(!title) return notify('اكتب اسم المنتج أولاً', 'warning');
+
+                    const btn = document.querySelector('.btn-ai');
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> جاري الكتابة...`;
+                    btn.disabled = true;
+
+                    const result = await aiService.generate(`اكتب وصفاً تسويقياً قصيراً ومقنعاً باللغة العربية لمنتج اسمه: ${title}`, db.settings.apiKey);
+                    
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+
+                    if(result) {
+                        document.getElementById('pDesc').value = result;
+                    }
+                },
+                
+                sendChat: async () => {
+                    const input = document.getElementById('chatInput');
+                    const text = input.value.trim();
+                    if (!text) return;
+
+                    const msgContainer = document.getElementById('chatMessages');
+                    
+                    msgContainer.innerHTML += `<div class="chat-msg user">${text}</div>`;
+                    input.value = '';
+                    msgContainer.scrollTop = msgContainer.scrollHeight;
+
+                    const loadingId = 'loading-' + Date.now();
+                    msgContainer.innerHTML += `<div id="${loadingId}" class="chat-msg ai"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+                    msgContainer.scrollTop = msgContainer.scrollHeight;
+
+                    db.chatHistory.push({ role: 'user', content: text });
+
+                    const role = db.currentUser ? db.currentUser.role : 'guest';
+                    
+                    try {
+                        const reply = await aiService.chat(text, db.settings.apiKey, role);
+                        
+                        const loadingEl = document.getElementById(loadingId);
+                        if(loadingEl) loadingEl.remove();
+                        
+                        msgContainer.innerHTML += `<div class="chat-msg ai">${reply}</div>`;
+                        msgContainer.scrollTop = msgContainer.scrollHeight;
+                        
+                        db.chatHistory.push({ role: 'assistant', content: reply });
+                    } catch (error) {
+                        const loadingEl = document.getElementById(loadingId);
+                        if(loadingEl) loadingEl.remove();
+                        
+                        msgContainer.innerHTML += `<div class="chat-msg error">⚠️ ${error.message}</div>`;
+                    }
+                    
+                    msgContainer.scrollTop = msgContainer.scrollHeight;
+                },
+
+                addCoupon: () => {
+                    const code = document.getElementById('cCode').value;
+                    const disc = document.getElementById('cDisc').value;
+                    if(!code || !disc) return notify('أكمل البيانات', 'error');
+                    db.coupons.push({ id: Date.now(), code, discount: disc, active: true });
+                    save(); closeModal(); notify('تمت إضافة الكوبون', 'success');
+                    app.router('admin', 'coupons');
+                },
+
+                deleteCoupon: (id) => {
+                    db.coupons = db.coupons.filter(c => c.id !== id);
+                    save(); app.router('admin', 'coupons');
+                },
+
+                saveSettings: () => {
+                    db.settings.siteName = 'AS SHOOP'; // يمكن تغييره إذا أردت
+                    db.settings.primaryColor = '#ff6b35';
+                    db.settings.fontFamily = 'Cairo';
+                    db.settings.apiKey = document.getElementById('setApiKey').value;
+                    save();
+                    notify('تم حفظ الإعدادات', 'success');
+                    app.router('admin', 'settings'); 
+                },
+
+                buy: (pid) => {
+                    if(!db.currentUser) return notify('سجل دخولك أولاً', 'error');
+                    const p = db.products.find(x => x.id === pid);
+                    db.orders.push({
+                        id: Date.now(),
+                        productId: p.id,
+                        productTitle: p.title,
+                        price: p.price,
+                        customerId: db.currentUser.id,
+                        merchantId: p.merchantId,
+                        status: 'قيد المعالجة'
+                    });
+                    save();
+                    notify('تم الطلب بنجاح', 'success');
+                },
+
+                admin: (act, id, val) => {
+                    if(act === 'approveUser') {
+                        const u = db.users.find(x => x.id === id);
+                        u.status = 'active';
+                        notify('تم تفعيل التاجر', 'success');
+                    } else if (act === 'rejectUser') {
+                        const idx = db.users.findIndex(x => x.id === id);
+                        db.users.splice(idx, 1);
+                        notify('تم رفض ورفض طلب التاجر', 'error');
+                    } else if (act === 'prodStatus') {
+                        const p = db.products.find(x => x.id === id);
+                        p.status = val;
+                        notify('تم تحديث حالة المنتج', 'success');
+                    }
+                    save();
+                    app.router('admin', act.includes('User') ? 'users' : 'products');
+                }
+            }
+        };
+
+        window.onload = app.init;
+    </script>
+</body>
+</html>
